@@ -54,23 +54,43 @@ document.addEventListener('DOMContentLoaded', () => {
   document.head.appendChild(style);
 });
 
-// Contact form
+// Contact form — submits to Formspree, emails arrive at iradukundaelyse07@gmail.com
 const contactForm = document.getElementById('contactForm');
 const formSuccess = document.getElementById('formSuccess');
 
 if (contactForm) {
-  contactForm.addEventListener('submit', (e) => {
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = contactForm.querySelector('button[type="submit"]');
-    btn.textContent = 'Sending...';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
     btn.disabled = true;
-    setTimeout(() => {
-      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
-      btn.disabled = false;
+
+    const data = new FormData(contactForm);
+    try {
+      const res = await fetch(contactForm.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        formSuccess.textContent = 'Message sent! I will get back to you soon.';
+        formSuccess.style.color = '#4ade80';
+        formSuccess.classList.add('show');
+        contactForm.reset();
+      } else {
+        formSuccess.textContent = 'Oops! Something went wrong. Please email me directly.';
+        formSuccess.style.color = '#f87171';
+        formSuccess.classList.add('show');
+      }
+    } catch {
+      formSuccess.textContent = 'Network error. Please try again.';
+      formSuccess.style.color = '#f87171';
       formSuccess.classList.add('show');
-      contactForm.reset();
-      setTimeout(() => formSuccess.classList.remove('show'), 4000);
-    }, 1500);
+    }
+
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+    btn.disabled = false;
+    setTimeout(() => formSuccess.classList.remove('show'), 5000);
   });
 }
 
